@@ -9,8 +9,6 @@ import { darkPalette } from '@/dark-mode';
 import { lightPalette } from '@/light-mode';
 
 export { Meta } from '@/types/Meta';
-export { darkPalette, lightPalette };
-export type { Palette };
 
 /** Converts a camelCase palette key to its `--cds-*` CSS custom property name. */
 const toVariable = (key: string): string =>
@@ -222,3 +220,7 @@ export const createCarbonVariablesTheme = (dark = false): Extension =>
 
 /** Carbon theme referencing `--cds-*` variables directly (no fallbacks, light base). */
 export const carbonVariables: Extension = createCarbonVariablesTheme(false);
+
+export { darkPalette } from '@/dark-mode';
+export { lightPalette } from '@/light-mode';
+export { type Palette } from '@/types/Palette';

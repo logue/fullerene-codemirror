@@ -43,20 +43,6 @@
       "skillPath": "skills/rslib-modern-package/SKILL.md",
       "computedHash": "bd739f79afb0e77cee40bec04776c202ba90ddebfad9d6c77064dedc97e4a330"
     },
-    "rspress-docs-generator": {
-      "source": "rstackjs/agent-skills",
-      "commit": "a4d00cf3daabbd4cce7f2a11900a6bda50fbb11d",
-      "sourceType": "github",
-      "skillPath": "skills/rspress-docs-generator/SKILL.md",
-      "computedHash": "2e44ca98f9d040d8e1fc8559745d9ba7860bcb4d318dcba8e3b215e9de4debd6"
-    },
-    "rstack-cli-docs": {
-      "source": "rstackjs/rstack-cli",
-      "commit": "3bc14c07b29c10fb99d1d49ae66b9d6ae8519455",
-      "sourceType": "github",
-      "skillPath": ".agents/skills/rstack-cli-docs/SKILL.md",
-      "computedHash": "acddb59faff99d231e4a1111b08e702d4cbfa96fa83bac6187e94ccc80b3c2ab"
-    },
     "rstest-best-practices": {
       "source": "rstackjs/agent-skills",
       "commit": "a4d00cf3daabbd4cce7f2a11900a6bda50fbb11d",
