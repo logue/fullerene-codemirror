@@ -25,7 +25,7 @@ import prettierPlugin from 'eslint-config-prettier';
  *   const myLibrary = window.umdName;
  * </script>
  */
-const umdName = 'RstackLibrary'; // CHANGE THIS to your library's global variable name.
+const umdName = 'FullereneCodemirrorTheme';
 
 /** Parse package.json content */
 const packageJson = JSON.parse(readFileSync('./package.json', 'utf-8')) as {

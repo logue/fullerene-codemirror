@@ -1,0 +1,176 @@
+---
+title: 快速开始
+description: 安装 @c60/codemirror-theme，并将 Fullerene 主题添加到 CodeMirror。
+---
+
+import { CdnTabs, PackageManagerTabs, Prompt } from '@rspress/core/theme';
+
+# 快速开始
+
+## 安装
+
+<PackageManagerTabs command="add @c60/codemirror-theme" />
+
+软件包需要以下对等依赖：
+
+- `@codemirror/language`
+- `@codemirror/state`
+- `@codemirror/view`
+- `@lezer/highlight`
+
+纯浏览器环境也可以直接从 CDN 加载 UMD 构建。全局变量名为
+`FullereneCodemirrorTheme`。
+
+<CdnTabs package="@c60/codemirror-theme@latest" files={['dist/index.umd.js']} />
+
+```html
+<script>
+  const { carbonLight, carbonDark } = window.FullereneCodemirrorTheme;
+</script>
+```
+
+## AI 设置提示词
+
+复制以下提示词，让 AI 编码代理将主题添加到现有项目：
+
+<Prompt
+  title="添加 Fullerene 主题"
+  description="复制此提示词并发送给你的 AI 编码代理。"
+  eyebrow="For your Agent"
+  defaultCollapsed={false}
+  prompt={`请在这个项目中添加 @c60/codemirror-theme。
+
+1. 检测项目使用的包管理器，并安装 @c60/codemirror-theme 和所需的 CodeMirror 对等依赖。
+2. 添加使用 @c60/codemirror-theme 的 carbonLight 或 carbonDark 的 EditorView 配置。
+3. 如果使用 Vue 和 vue-codemirror6，请通过响应式 extensions 属性传入主题。
+4. 如果页面已经提供了 --cds-\* Carbon 变量，请使用 carbonVariables 或 createCarbonVariablesTheme()。
+5. 普通 CodeMirror 使用 Compartment 管理运行时主题切换；vue-codemirror6 则响应式地重新计算 extensions。
+6. 保持现有框架和样式规范，并使用最小范围的构建或测试命令验证结果。`}
+   />
+
+## 在 CodeMirror 中使用
+
+从 `codemirror` 包导入 `basicSetup`，并将 `carbonLight` 或 `carbonDark`
+作为扩展传入：
+
+```ts
+import { EditorView, basicSetup } from 'codemirror';
+import { carbonLight } from '@c60/codemirror-theme';
+
+const view = new EditorView({
+  doc: 'console.log("Hello, Carbon!");',
+  extensions: [basicSetup, carbonLight],
+  parent: document.querySelector('#editor')
+});
+```
+
+如需在运行时切换主题，请将主题放入
+[`Compartment`](https://codemirror.net/docs/ref/#state.Compartment)：
+
+```ts
+import { Compartment } from '@codemirror/state';
+import { EditorView, basicSetup } from 'codemirror';
+import { carbonDark, carbonLight } from '@c60/codemirror-theme';
+
+const theme = new Compartment();
+const view = new EditorView({
+  doc: 'console.log("Hello, Carbon!");',
+  extensions: [basicSetup, theme.of(carbonLight)],
+  parent: document.querySelector('#editor')
+});
+
+const setDark = (dark: boolean) => {
+  view.dispatch({
+    effects: theme.reconfigure(dark ? carbonDark : carbonLight)
+  });
+};
+```
+
+## Vue
+
+使用 [vue-codemirror6](https://github.com/logue/vue-codemirror6) 时，
+通过响应式的 `extensions` 属性传入主题：
+
+```vue
+<script setup lang="ts">
+  import { computed, ref } from 'vue';
+  import CodeMirror from 'vue-codemirror6';
+  import { javascript } from '@codemirror/lang-javascript';
+  import { carbonDark, carbonLight } from '@c60/codemirror-theme';
+
+  const value = ref('console.log("Hello, Carbon!");');
+  const dark = ref(false);
+  const extensions = computed(() => [dark.value ? carbonDark : carbonLight]);
+</script>
+
+<template>
+  <label><input v-model="dark" type="checkbox" /> 深色</label>
+  <CodeMirror v-model="value" :lang="javascript()" :extensions="extensions" basic />
+</template>
+```
+
+如果页面已经使用了 Carbon 的 CSS 自定义属性，请使用 `carbonVariables` 或
+`createCarbonVariablesTheme()`，让编辑器跟随页面。[主题模式](./modes)。
+
+## Web Components
+
+`vue-codemirror6` 还提供了 `<code-mirror>` 自定义元素。导入
+`vue-codemirror6/wc-auto` 注册元素，然后通过 JavaScript 属性进行配置：
+
+```html
+<code-mirror id="cm" basic></code-mirror>
+```
+
+```ts
+import 'vue-codemirror6/wc-auto';
+import { javascript } from '@codemirror/lang-javascript';
+import { carbonDark, carbonLight } from '@c60/codemirror-theme';
+
+import type { Extension } from '@codemirror/state';
+
+const editor = document.querySelector('#cm') as HTMLElement & {
+  extensions: Extension[];
+  lang: unknown;
+  modelValue: string;
+};
+
+editor.lang = javascript();
+editor.modelValue = 'console.log("Hello, Carbon!");';
+editor.extensions = [carbonLight];
+
+const setDark = (dark: boolean) => {
+  editor.extensions = [dark ? carbonDark : carbonLight];
+};
+```
+
+编辑器渲染在 shadow root 中。页面上的 `--cds-*` 变量会继承到其中，
+普通页面 CSS 则不会生效。编辑器专用样式应作为 `EditorView.theme()` 扩展传入。
+
+## 字体
+
+主题通过 `--cds-code-02-font-family` 使用 IBM Plex Mono，但不会加载字体。
+请使用 `@ibm/plex`、Google Fonts 或其他字体来源自行加载：
+
+```css
+:root {
+  --cds-code-02-font-family: 'IBM Plex Mono', Menlo, monospace;
+}
+```
+
+### CJK 字体
+
+IBM Plex Mono 不包含 CJK 字形。请将 CJK 字体添加到字体栈中 IBM Plex Mono
+**之后**：
+
+```css
+:root {
+  --cds-code-02-font-family:
+    'IBM Plex Mono', 'IBM Plex Sans JP', 'IBM Plex Sans SC', 'IBM Plex Sans KR', Menlo, monospace;
+}
+```
+
+## 下一步
+
+- [主题模式](./modes)：固定调色板和变量模式。
+- [API 参考](../../api/)：所有导出的主题和辅助函数。
+- [在线演示](../../playground)：在浏览器中试用主题。

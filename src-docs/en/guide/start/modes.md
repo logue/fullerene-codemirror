@@ -5,6 +5,10 @@ description: Choose between fallback palettes and the raw --cds-* variables mode
 # Theme Modes
 
 The theme can resolve colors in two ways.
+The available semantic names and their light/dark values are listed in
+[Carbon's Color tokens documentation](https://www.carbondesignsystem.com/building-blocks/foundations/color/tokens).
+When a token is shown as a Sass variable such as `$background`, use the CSS custom property
+form `--cds-background` (replace `$` with `--cds-`).
 
 ## Palette mode (default)
 

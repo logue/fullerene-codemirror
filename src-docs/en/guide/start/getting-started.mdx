@@ -1,0 +1,177 @@
+---
+title: Getting started
+description: Install @c60/codemirror-theme and add a Fullerene theme to CodeMirror.
+---
+
+import { CdnTabs, PackageManagerTabs, Prompt } from '@rspress/core/theme';
+
+# Getting started
+
+## Installation
+
+<PackageManagerTabs command="add @c60/codemirror-theme" />
+
+The package requires the CodeMirror peer dependencies:
+
+- `@codemirror/language`
+- `@codemirror/state`
+- `@codemirror/view`
+- `@lezer/highlight`
+
+For a browser-only setup, load the UMD build from a CDN. The package is exposed as
+`FullereneCodemirrorTheme`:
+
+<CdnTabs package="@c60/codemirror-theme@latest" files={['dist/index.umd.js']} />
+
+```html
+<script>
+  const { carbonLight, carbonDark } = window.FullereneCodemirrorTheme;
+</script>
+```
+
+## AI setup prompt
+
+To have an AI coding agent add the theme to an existing project, copy this prompt:
+
+<Prompt
+  title="Add the Fullerene theme"
+  description="Copy this prompt and send it to your AI coding agent."
+  eyebrow="For your Agent"
+  defaultCollapsed={false}
+  prompt={`Add @c60/codemirror-theme to this project.
+
+1. Detect the package manager and install @c60/codemirror-theme plus the required CodeMirror peer dependencies.
+2. Add a CodeMirror EditorView setup that uses carbonLight or carbonDark from @c60/codemirror-theme.
+3. If the app is Vue and uses vue-codemirror6, pass the theme through the reactive extensions prop.
+4. Use carbonVariables or createCarbonVariablesTheme() when the page already provides --cds-\* Carbon variables.
+5. Keep theme switching at runtime in a Compartment for plain CodeMirror; for vue-codemirror6, recompute extensions reactively.
+6. Preserve the existing framework and style conventions, and verify the project with its smallest relevant build or test command.`}
+   />
+
+## Use it with CodeMirror
+
+Import `basicSetup` from the `codemirror` package and pass `carbonLight` or
+`carbonDark` as an extension:
+
+```ts
+import { EditorView, basicSetup } from 'codemirror';
+import { carbonLight } from '@c60/codemirror-theme';
+
+const view = new EditorView({
+  doc: 'console.log("Hello, Carbon!");',
+  extensions: [basicSetup, carbonLight],
+  parent: document.querySelector('#editor')
+});
+```
+
+To switch themes at runtime, place the theme in a
+[`Compartment`](https://codemirror.net/docs/ref/#state.Compartment):
+
+```ts
+import { Compartment } from '@codemirror/state';
+import { EditorView, basicSetup } from 'codemirror';
+import { carbonDark, carbonLight } from '@c60/codemirror-theme';
+
+const theme = new Compartment();
+const view = new EditorView({
+  doc: 'console.log("Hello, Carbon!");',
+  extensions: [basicSetup, theme.of(carbonLight)],
+  parent: document.querySelector('#editor')
+});
+
+const setDark = (dark: boolean) => {
+  view.dispatch({
+    effects: theme.reconfigure(dark ? carbonDark : carbonLight)
+  });
+};
+```
+
+## Vue
+
+With [vue-codemirror6](https://github.com/logue/vue-codemirror6), pass the theme
+through the reactive `extensions` prop:
+
+```vue
+<script setup lang="ts">
+  import { computed, ref } from 'vue';
+  import CodeMirror from 'vue-codemirror6';
+  import { javascript } from '@codemirror/lang-javascript';
+  import { carbonDark, carbonLight } from '@c60/codemirror-theme';
+
+  const value = ref('console.log("Hello, Carbon!");');
+  const dark = ref(false);
+  const extensions = computed(() => [dark.value ? carbonDark : carbonLight]);
+</script>
+
+<template>
+  <label><input v-model="dark" type="checkbox" /> Dark</label>
+  <CodeMirror v-model="value" :lang="javascript()" :extensions="extensions" basic />
+</template>
+```
+
+If the page already uses Carbon CSS custom properties, use `carbonVariables` or
+`createCarbonVariablesTheme()` so the editor follows the page. See [Theme modes](./modes).
+
+## Web Components
+
+`vue-codemirror6` also provides a `<code-mirror>` custom element. Register it with
+`vue-codemirror6/wc-auto`, then configure the element through JavaScript properties:
+
+```html
+<code-mirror id="cm" basic></code-mirror>
+```
+
+```ts
+import 'vue-codemirror6/wc-auto';
+import { javascript } from '@codemirror/lang-javascript';
+import { carbonDark, carbonLight } from '@c60/codemirror-theme';
+
+import type { Extension } from '@codemirror/state';
+
+const editor = document.querySelector('#cm') as HTMLElement & {
+  extensions: Extension[];
+  lang: unknown;
+  modelValue: string;
+};
+
+editor.lang = javascript();
+editor.modelValue = 'console.log("Hello, Carbon!");';
+editor.extensions = [carbonLight];
+
+const setDark = (dark: boolean) => {
+  editor.extensions = [dark ? carbonDark : carbonLight];
+};
+```
+
+The editor is rendered in a shadow root. Page-level `--cds-*` variables inherit into it,
+while ordinary page CSS does not. Pass editor-specific styles as an
+`EditorView.theme()` extension.
+
+## Fonts
+
+The theme uses IBM Plex Mono through `--cds-code-02-font-family`, but does not load
+the font. Load it with `@ibm/plex`, Google Fonts, or another font source:
+
+```css
+:root {
+  --cds-code-02-font-family: 'IBM Plex Mono', Menlo, monospace;
+}
+```
+
+### CJK fonts
+
+IBM Plex Mono has no CJK glyphs. Add the CJK font **after** IBM Plex Mono in the
+font stack:
+
+```css
+:root {
+  --cds-code-02-font-family:
+    'IBM Plex Mono', 'IBM Plex Sans JP', 'IBM Plex Sans SC', 'IBM Plex Sans KR', Menlo, monospace;
+}
+```
+
+## Next steps
+
+- [Theme modes](./modes): fixed palettes and variable modes.
+- [API reference](../../api/): every exported theme and helper.
+- [Playground](../../playground): try the themes in the browser.

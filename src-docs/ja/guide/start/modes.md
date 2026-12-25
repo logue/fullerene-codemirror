@@ -5,6 +5,10 @@ description: フォールバック付きパレットと、--cds-* 変数をそ�
 # テーマモード
 
 テーマの色の解決方法は 2 通りあります。
+利用できるセマンティック名とライト／ダークテーマでの値は、
+[Carbon のカラー トークン](https://www.carbondesignsystem.com/building-blocks/foundations/color/tokens)
+で確認できます。ドキュメントでは `$background` のような Sass 変数名で示されることがありますが、
+CSS カスタムプロパティでは `$` を `--cds-` に読み替え、`--cds-background` とします。
 
 ## パレットモード（既定） {#palette-mode}
 

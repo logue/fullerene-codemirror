@@ -5,6 +5,10 @@ description: 在带后备值的调色板模式和直接使用 --cds-* 变量的�
 # 主题模式
 
 主题有两种解析颜色的方式。
+可用的语义名称及其浅色／深色主题中的值，请参阅
+[Carbon 的颜色令牌文档](https://www.carbondesignsystem.com/building-blocks/foundations/color/tokens)。
+当文档中使用 `$background` 等 Sass 变量名时，请在 CSS 中将 `$` 替换为 `--cds-`，
+即使用 `--cds-background`。
 
 ## 调色板模式（默认） {#palette-mode}
 

@@ -1,0 +1,178 @@
+---
+title: クイックスタート
+description: '@c60/codemirror-theme をインストールして CodeMirror に Fullerene テーマを追加します。'
+---
+
+import { CdnTabs, PackageManagerTabs, Prompt } from '@rspress/core/theme';
+
+# クイックスタート
+
+## インストール
+
+<PackageManagerTabs command="add @c60/codemirror-theme" />
+
+以下のピア依存関係が必要です。
+
+- `@codemirror/language`
+- `@codemirror/state`
+- `@codemirror/view`
+- `@lezer/highlight`
+
+ブラウザーだけで使用する場合は、CDN から UMD ビルドを読み込めます。
+グローバル名は `FullereneCodemirrorTheme`です。
+
+<CdnTabs package="@c60/codemirror-theme@latest" files={['dist/index.umd.js']} />
+
+```html
+<script>
+  const { carbonLight, carbonDark } = window.FullereneCodemirrorTheme;
+</script>
+```
+
+## AI セットアップ用プロンプト
+
+既存プロジェクトにテーマを追加する AI コーディングエージェントへ送る指示をコピーできます。
+
+<Prompt
+  title="Fullerene テーマを追加"
+  description="このプロンプトをコピーして、AI コーディングエージェントに送ってください。"
+  eyebrow="For your Agent"
+  defaultCollapsed={false}
+  prompt={`このプロジェクトに @c60/codemirror-theme を追加してください。
+
+1. パッケージマネージャーを検出し、@c60/codemirror-theme と必要な CodeMirror のピア依存関係をインストールする。
+2. @c60/codemirror-theme の carbonLight または carbonDark を使う EditorView を追加する。
+3. Vue で vue-codemirror6 を使用している場合は、リアクティブな extensions プロパティ経由でテーマを渡す。
+4. ページですでに --cds-\* の Carbon 変数が定義されている場合は、carbonVariables または createCarbonVariablesTheme() を使用する。
+5. 通常の CodeMirror ではテーマ切り替えを Compartment で管理し、vue-codemirror6 では extensions をリアクティブに再計算する。
+6. 既存のフレームワークとスタイル規約を維持し、最小範囲のビルドまたはテストで動作を確認する。`}
+   />
+
+## CodeMirror で使う
+
+`codemirror` パッケージの `basicSetup` をインポートし、`carbonLight` または
+`carbonDark` をエクステンションとして渡します。
+
+```ts
+import { EditorView, basicSetup } from 'codemirror';
+import { carbonLight } from '@c60/codemirror-theme';
+
+const view = new EditorView({
+  doc: 'console.log("Hello, Carbon!");',
+  extensions: [basicSetup, carbonLight],
+  parent: document.querySelector('#editor')
+});
+```
+
+実行時にテーマを切り替える場合は、
+[`Compartment`](https://codemirror.net/docs/ref/#state.Compartment) を使います。
+
+```ts
+import { Compartment } from '@codemirror/state';
+import { EditorView, basicSetup } from 'codemirror';
+import { carbonDark, carbonLight } from '@c60/codemirror-theme';
+
+const theme = new Compartment();
+const view = new EditorView({
+  doc: 'console.log("Hello, Carbon!");',
+  extensions: [basicSetup, theme.of(carbonLight)],
+  parent: document.querySelector('#editor')
+});
+
+const setDark = (dark: boolean) => {
+  view.dispatch({
+    effects: theme.reconfigure(dark ? carbonDark : carbonLight)
+  });
+};
+```
+
+## Vue
+
+[vue-codemirror6](https://github.com/logue/vue-codemirror6)では、
+リアクティブな `extensions` プロパティにテーマを渡します。
+
+```vue
+<script setup lang="ts">
+  import { computed, ref } from 'vue';
+  import CodeMirror from 'vue-codemirror6';
+  import { javascript } from '@codemirror/lang-javascript';
+  import { carbonDark, carbonLight } from '@c60/codemirror-theme';
+
+  const value = ref('console.log("Hello, Carbon!");');
+  const dark = ref(false);
+  const extensions = computed(() => [dark.value ? carbonDark : carbonLight]);
+</script>
+
+<template>
+  <label><input v-model="dark" type="checkbox" /> ダーク</label>
+  <CodeMirror v-model="value" :lang="javascript()" :extensions="extensions" basic />
+</template>
+```
+
+ページですでに Carbon の CSS カスタムプロパティを使用している場合は、
+`carbonVariables` または `createCarbonVariablesTheme()` を使用すると、
+エディターをページに追従させられます。[テーマモード](./modes)を参照してください。
+
+## Web Components
+
+`vue-codemirror6` は `<code-mirror>` カスタム要素も提供します。
+`vue-codemirror6/wc-auto` をインポートして登録し、JavaScript のプロパティで設定します。
+
+```html
+<code-mirror id="cm" basic></code-mirror>
+```
+
+```ts
+import 'vue-codemirror6/wc-auto';
+import { javascript } from '@codemirror/lang-javascript';
+import { carbonDark, carbonLight } from '@c60/codemirror-theme';
+
+import type { Extension } from '@codemirror/state';
+
+const editor = document.querySelector('#cm') as HTMLElement & {
+  extensions: Extension[];
+  lang: unknown;
+  modelValue: string;
+};
+
+editor.lang = javascript();
+editor.modelValue = 'console.log("Hello, Carbon!");';
+editor.extensions = [carbonLight];
+
+const setDark = (dark: boolean) => {
+  editor.extensions = [dark ? carbonDark : carbonLight];
+};
+```
+
+エディターはシャドウルート内に描画されます。ページの `--cds-*` 変数はシャドウ DOM
+にも継承されますが、通常のページ CSS は継承されません。エディター固有のスタイルは
+`EditorView.theme()` エクステンションとして渡してください。
+
+## フォント
+
+テーマは `--cds-code-02-font-family` を通じて IBM Plex Mono を使用しますが、
+フォント自体は読み込みません。`@ibm/plex`、Google Fonts 等で読み込んでください。
+
+```css
+:root {
+  --cds-code-02-font-family: 'IBM Plex Mono', Menlo, monospace;
+}
+```
+
+### CJK フォント
+
+IBM Plex Mono には CJK グリフがありません。フォントスタックでは IBM Plex Mono
+**より後ろ**に CJK フォントを追加してください。
+
+```css
+:root {
+  --cds-code-02-font-family:
+    'IBM Plex Mono', 'IBM Plex Sans JP', 'IBM Plex Sans SC', 'IBM Plex Sans KR', Menlo, monospace;
+}
+```
+
+## 次のステップ
+
+- [テーマモード](./modes)：固定パレットと変数モード。
+- [API リファレンス](../../api/)：公開テーマとヘルパー。
+- [プレイグラウンド](../../playground)：ブラウザーでテーマを試す。
