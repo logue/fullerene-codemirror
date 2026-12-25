@@ -32,6 +32,8 @@ allowBuilds:
 
 overrides:
   minimatch: '>=11.0.4'
+  serialize-javascript: '>=7.1.6'
+  parse5: '>=8.1.1'
 
 # If you use rust, comment out bellow:
 # cargo:
@@ -39,5 +41,9 @@ overrides:
 
 # Agent skills
 permissions:
+  '@rspress/core':
+    skills: [rspress-best-practices, rspress-description-generator, rspress-docs-generator]
+  rstack:
+    skills: true
   taze:
     skills: true
