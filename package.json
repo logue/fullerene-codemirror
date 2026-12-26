@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "name": "@c60/codemirror-theme",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": false,
   "description": "Fullerene (Carbon based) Theme for CodeMirror",
   "keywords": [
