@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'rstack/test';
 
 import { EditorState } from '@codemirror/state';
+import { tags } from '@lezer/highlight';
 
 import {
   carbonDark,
   carbonLight,
   carbonVariables,
   createCarbonVariablesTheme,
+  createHighlightStyle,
   darkPalette,
   lightPalette
 } from '@/index';
@@ -30,5 +32,16 @@ describe('themes', () => {
     ['variables (dark)', createCarbonVariablesTheme(true)]
   ])('%s theme can be loaded into an editor state', (_, theme) => {
     expect(() => EditorState.create({ extensions: theme })).not.toThrow();
+  });
+});
+
+describe('CSS custom property names', () => {
+  it.each([
+    [tags.name, '--cds-syntax-name'],
+    [tags.variableName, '--cds-syntax-variable-name'],
+    [tags.heading1, '--cds-syntax-heading-1']
+  ])('converts the palette key of %s to %s', (tag, variable) => {
+    const spec = createHighlightStyle().specs.find(item => item.tag === tag);
+    expect(spec?.color).toBe(`var(${variable})`);
   });
 });

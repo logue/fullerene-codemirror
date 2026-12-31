@@ -10,9 +10,12 @@ import { lightPalette } from '@/light-mode';
 
 export { Meta } from '@/types/Meta';
 
-/** Converts a camelCase palette key to its `--cds-*` CSS custom property name. */
+/**
+ * Converts a camelCase palette key to its `--cds-*` CSS custom property name.
+ * Do not use a lookbehind here: Safari before 16.4 fails to parse the whole file.
+ */
 const toVariable = (key: string): string =>
-  `--cds-${key.replace(/(?<=[a-z])(?=[A-Z0-9])/g, '-').toLowerCase()}`;
+  `--cds-${key.replace(/([a-z])(?=[A-Z0-9])/g, '$1-').toLowerCase()}`;
 
 /**
  * Returns a color accessor that resolves Carbon tokens.
